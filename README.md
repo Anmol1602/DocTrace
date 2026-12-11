@@ -70,7 +70,7 @@ flowchart LR
 
 ## Privacy notes
 - Data lives in `data/` (`data/app.db` and `data/files/<user_id>/`) on the machine running the app.
-- Passages relevant to a question (and an excerpt on upload for summarization) are sent to Google's Gemini API to produce summaries, embeddings, rerank scores, answers, and verification checks. This project was built and evaluated on the **Gemini API free tier**; **free-tier inputs and outputs may be used by Google** to improve its products under Google's Gemini API terms ,check Google's current Gemini API terms for how each tier handles data).
+- Passages relevant to a question (and an excerpt on upload for summarization) are sent to Google's Gemini API to produce summaries, embeddings, rerank scores, answers, and verification checks. This project was built and evaluated on the **Gemini API free tier**, where **inputs and outputs may be used by Google** to improve its products. Check Google's current Gemini API terms for how each tier handles data, and use a paid key if your documents are confidential.
 - Deleting a document version (or `?family=true`) hard-deletes the stored file, `documents` row (including summary), `chunks`, `chunks_fts`, and `chunk_vec` entries in one transaction and redacts stored quote text in chat history (`Source deleted`). Deleting an account wipes the user, sessions, documents, chunks, indexes, conversations, messages, and files directory.
 
 ## Evaluation results
