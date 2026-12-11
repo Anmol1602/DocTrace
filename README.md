@@ -44,7 +44,7 @@ flowchart LR
   HS --> RRF[RRF merge + Fast-model rerank]
   RRF -->|score < MIN_RELEVANCE| Ref[Refuse safely]
   RRF -->|score >= MIN_RELEVANCE| Gen[Structured JSON Answer]
-  Gen --> Ver[ID check + Link block + Fast-model verifier]
+  Gen --> Ver[ID check + Link block + Claim verifier]
   Ver --> SSE[SSE progress + Cited plain-text answer]
 ```
 
@@ -70,13 +70,13 @@ flowchart LR
 
 ## Privacy notes
 - Data lives in `data/` (`data/app.db` and `data/files/<user_id>/`) on the machine running the app.
-- Passages relevant to a question (and an excerpt on upload for summarization) are sent to Google's Gemini API to produce summaries, embeddings, rerank scores, answers, and verification checks. This project was built and evaluated on the **Gemini API free tier**; **free-tier inputs and outputs may be used by Google** to improve its products under Google's Gemini API terms (paid/billed API tiers do not use API data for training).
+- Passages relevant to a question (and an excerpt on upload for summarization) are sent to Google's Gemini API to produce summaries, embeddings, rerank scores, answers, and verification checks. This project was built and evaluated on the **Gemini API free tier**; **free-tier inputs and outputs may be used by Google** to improve its products under Google's Gemini API terms ,check Google's current Gemini API terms for how each tier handles data).
 - Deleting a document version (or `?family=true`) hard-deletes the stored file, `documents` row (including summary), `chunks`, `chunks_fts`, and `chunk_vec` entries in one transaction and redacts stored quote text in chat history (`Source deleted`). Deleting an account wipes the user, sessions, documents, chunks, indexes, conversations, messages, and files directory.
 
 ## Evaluation results
 > Note: The evaluation questions ([questions.json](server/src/eval/questions.json)) and fixture documents ([eval/fixtures/](server/src/eval/fixtures)) were written by the AI agent as a synthetic benchmark rather than an independent human dataset. Additionally, while `GEMINI_VERIFY_MODEL=gemini-3-flash-preview` is configured as a stronger claim-verification model than `GEMINI_GEN_MODEL=gemini-3.5-flash-lite`, on the free tier `gemini-3-flash-preview` hits quota limits quickly (~15 requests), after which the server falls back to `GEMINI_FAST_MODEL` (`gemini-3.5-flash-lite`), meaning generation and verification share `gemini-3.5-flash-lite` under free-tier quota fallback or when `GEMINI_VERIFY_MODEL` is unset.
 
-Results from running `npm run eval` (30 questions across PDF tables, multi-page PDFs, DOCX, conflicting MD policies, versioned SLAs, prompt-injected text, and 6 unanswerable questions; completed end-to-end on `gemini-3.5-flash-lite` + `gemini-embedding-001`):
+Results from running `npm run eval` (30 questions across PDF tables, multi-page PDFs, DOCX, conflicting MD policies, versioned SLAs, prompt-injected text, and 6 unanswerable questions. A later rerun was interrupted by Gemini API timeouts on the free tier.):
 
 ```text
 === Evaluation Summary ===
@@ -104,4 +104,4 @@ What I learned:
 4. Vector store migration path (e.g., pgvector) and background re-indexing command when `GEMINI_EMBED_DIM` changes.
 
 ## AI tools used
-Antigravity (powered by Google Gemini) assisted in scaffolding, implementing the TypeScript server/Next.js frontend, writing the Vitest test suite and 30-question eval harness, and running browser/API checks; all architecture decisions, code, security boundaries, and test/eval runs were reviewed and verified directly.
+Antigravity (powered by Google Gemini) assisted in scaffolding, implementing the TypeScript server and Next.js frontend, writing the test suite and the 30-question eval harness, and running browser and API checks. I made the architecture decisions, reviewed the code, ran the tests and eval, and tested the app manually myself.
