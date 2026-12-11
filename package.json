@@ -1,0 +1,19 @@
+{
+  "name": "rag-doc-chat",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "workspaces": [
+    "web",
+    "server"
+  ],
+  "scripts": {
+    "build": "npm --workspace=web run build && npm --workspace=server run build",
+    "start": "npm run build && npm --workspace=server run start",
+    "dev": "npm --workspace=server run dev",
+    "test": "npm --workspace=server run test",
+    "eval": "npm --workspace=server run eval"
+  }
+}
