@@ -28,7 +28,10 @@ export function UploadPanel({ onUploaded }: UploadPanelProps) {
     try {
       const res = await uploadWithProgress(url, file, setProgress);
       onUploaded(res.document);
-      setInfo(`Uploaded "${res.document.name}" (v${res.document.version}). Indexing in background...`);
+      const message = `Uploaded "${res.document.name}" (v${res.document.version}). Indexing in background...`;
+      setInfo(message);
+      // Clear this banner after a while so it does not linger once indexing is done.
+      setTimeout(() => setInfo((current) => (current === message ? null : current)), 8000);
     } catch (err) {
       if (err instanceof ApiError && err.status === 409 && err.payload) {
         const reason = err.payload.reason;
@@ -86,7 +89,8 @@ export function UploadPanel({ onUploaded }: UploadPanelProps) {
           Upload a PDF, DOCX, TXT, or MD document
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          Max 25 MB and 300 pages. Text is processed privately in your local workspace.
+          Max 25 MB and 300 pages. Files are stored on this server and visible only to you.
+          Relevant passages are sent to Google&apos;s Gemini API to generate answers.
         </p>
 
         <input
