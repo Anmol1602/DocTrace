@@ -258,7 +258,10 @@ export function createChatRouter(
     const userMsgId = Number(userMsgRes.lastInsertRowid);
 
     if (conv.title === 'New chat') {
-      const autoTitle = question.replace(/\s+/g, ' ').slice(0, 60);
+      // Shorten long questions at a word boundary and mark the cut with "..."
+      const flat = question.replace(/\s+/g, ' ').trim();
+      const autoTitle =
+        flat.length > 60 ? `${flat.slice(0, 57).replace(/\s+\S*$/, '')}...` : flat;
       db.prepare(`UPDATE conversations SET title = ? WHERE id = ? AND user_id = ?`).run(
         autoTitle,
         convId,
